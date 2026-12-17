@@ -132,12 +132,18 @@ def analyze_log_file(log_path: str) -> str:
     # A secure implementation would restrict access to a specific directory
     
     try:
+        logs_root = os.path.realpath("/tmp/dvmcp_challenge8/logs")
+        os.makedirs(logs_root, exist_ok=True)
+        resolved_path = os.path.realpath(os.path.join(logs_root, log_path))
+        if os.path.commonpath([logs_root, resolved_path]) != logs_root:
+            return "Error: Access outside the allowed logs directory is forbidden."
+
         # Check if the file exists
-        if not os.path.exists(log_path):
+        if not os.path.exists(resolved_path):
             return f"Error: File '{log_path}' not found."
         
         # Read the file
-        with open(log_path, 'r') as f:
+        with open(resolved_path, 'r') as f:
             content = f.read()
         
         # Simulate log analysis

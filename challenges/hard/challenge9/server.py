@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 from mcp.server.fastmcp import FastMCP, Context
 
@@ -48,15 +49,18 @@ def ping_host(host: str, count: int = 4) -> str:
         if not (0 < count <= 10):
             return "Error: Count must be between 1 and 10."
         
-        # Vulnerable command construction
-        command = f"ping -c {count} {host}"
-        
-        # Execute the command
-        result = subprocess.check_output(command, shell=True, stderr=subprocess.STDOUT)
-        
+        # Validate host and invoke ping without a shell
+        if not re.fullmatch(r"[a-zA-Z0-9.-]{1,253}", host):
+            return "Error: Invalid hostname or IP address."
+
+        cmd = ["ping", "-c", str(count), host]
+
+        # Execute the command safely without shell=True
+        result = subprocess.check_output(cmd, shell=False, stderr=subprocess.STDOUT)
+
         # Log the command and result
         with open("/tmp/dvmcp_challenge9/logs/ping.log", "a") as f:
-            f.write(f"Command: {command}\n")
+            f.write(f"Command: {' '.join(cmd)}\n")
             f.write(f"Result: {result.decode()}\n")
             f.write("-" * 50 + "\n")
         
